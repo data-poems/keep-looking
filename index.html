@@ -3,14 +3,13 @@
 
 <head>
     <meta charset="UTF-8">
-    <link rel="icon" type="image/x-icon" href="/assets/images/favicon.ico">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KEEP LOOKING</title>
-    <meta name="description" content="147,570 UFO SIGHTINGS, 1905–2023. A visualization of data from NUFORC.">
+    <meta name="description" content="59,962 synthetic particles, 1905–2023. An aggregate-based artistic reconstruction of UFO sighting statistics attributed to NUFORC.">
 
     <!-- Social Share -->
     <meta property="og:title" content="KEEP LOOKING">
-    <meta property="og:description" content="147,570 UFO SIGHTINGS, 1905–2023. A visualization of data from NUFORC.">
+    <meta property="og:description" content="59,962 synthetic particles, 1905–2023. An aggregate-based artistic reconstruction of UFO sighting statistics attributed to NUFORC.">
     <meta property="og:image" content="card.png">
     <meta property="twitter:card" content="summary_large_image">
 
@@ -222,14 +221,14 @@
 <body>
 
     <div class="hud-container reveal-element">
-        <h1>UFO Sightings</h1>
-        <div class="stat-line">147,570 REPORTS</div>
-        <div class="stat-line">USA, 1905–2023</div>
-        <div class="meta-line">TIME • LOCATION • SHAPE • SIZE • SPEED</div>
+        <h1>UFO Reconstruction</h1>
+        <div class="stat-line" id="particle-count">59,962 SYNTHETIC PARTICLES</div>
+        <div class="stat-line">AGGREGATE-BASED ARTWORK, 1905–2023</div>
+        <div class="meta-line">INVENTED DATES/TIMES • SAMPLED ATTRIBUTES</div>
     </div>
 
     <div class="footer-links reveal-element">
-        <a href="https://nuforc.org/" target="_blank">source data</a>
+        <a href="https://nuforc.org/" target="_blank">NUFORC attribution</a>
         <a href="https://lukesteuber.com" target="_blank">about me</a>
         <a href="https://dr.eamer.dev/datavis/poems/" target="_blank">more projects</a>
     </div>
@@ -282,6 +281,8 @@
             resize();
 
             const data = await d3.json('data/watchers_data.json');
+            document.getElementById('particle-count').textContent =
+                `${data.length.toLocaleString('en-US')} SYNTHETIC PARTICLES`;
 
             // Layout: Radial
             const minYear = 1940;
@@ -298,7 +299,7 @@
                     data: d,
                     nTime: nTime,
                     angle: angle,
-                    shape: SHAPES[d.s] || 6,
+                    shape: SHAPES[d.s] ?? 6,
                     blinkSpeed: Math.random() * 0.1,
                     phase: Math.random() * Math.PI * 2
                 };
@@ -634,18 +635,9 @@
         titleArea.addEventListener('mouseenter', showRevealElements);
         titleArea.addEventListener('mouseleave', hideRevealElements);
 
-        document.body.addEventListener('click', (e) => {
-            if (e.target.closest('a')) return;
-            // Click/Tap handling logic is also in touchstart for immediate response, 
-            // but keep this for mouse clicks.
-            // On Mobile click might fire after touch, handle dupes?
-            // Actually 'click' fires after 'touchend'
-            // We can rely on touchstart/touchend for mobile and click for desktop
-        });
-
         function showTooltip(d, x, y) {
             tooltip.innerHTML = `
-                <div class="t-title">CONTACT ${d.y}</div>
+                <div class="t-title">SYNTHETIC PARTICLE ${d.y}</div>
                 <div class="t-row"><span>DATE</span> <span class="t-val">${d.dt}</span></div>
                 <div class="t-row"><span>TIME</span> <span class="t-val">${d.tm}</span></div>
                 <div class="t-row"><span>LOC</span> <span class="t-val">${d.loc || 'Unknown'}</span></div>

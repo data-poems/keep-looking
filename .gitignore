@@ -1,4 +1,4 @@
-# AI tooling cruft
+# Local documentation
 .claude/
 CLAUDE.md
 GEMINI.md
@@ -9,3 +9,26 @@ SUGGESTIONS.md
 REPO_AUDIT.md
 *_STATUS.md
 .aider*
+
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Local environment settings
+.env
+.env.*
+!.env.example
+
+# OS and editor junk
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+*.bak
+*.log
