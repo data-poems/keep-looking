@@ -1,18 +1,15 @@
 # Keep Looking
 
-[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Live Site](https://img.shields.io/badge/live-dr.eamer.dev-brightgreen)](https://dr.eamer.dev/datavis/poems/keep-looking/)
-
-147,570 UFO sightings from the National UFO Reporting Center (NUFORC), plotted on a radar screen. The sweep rotates continuously, illuminating reports and then letting them fade, the same way a real radar trace decays.
+I visualize 59,962 synthetic particles on a radar screen as an aggregate-based artistic reconstruction of UFO sighting statistics attributed to the National UFO Reporting Center (NUFORC). The sweep rotates continuously, illuminating particles and then letting them fade, the same way a real radar trace decays.
 
 ## What it does
 
-Each dot on the radar is a sighting from the NUFORC database, 1905–2023. Distance from the center encodes year. Inner rings are older, outer rings are more recent. The rotating sweep line hits each point and briefly lights it up. Hover to see the date, location, shape, size, and reported speed.
+Each dot is a synthetic particle, not an individual report. The included particles span 1905–2023. Distance from the center encodes year on a 1940–2024 scale: years before 1940 are clamped to the center, while newer years sit farther out. The rotating sweep line hits each point and briefly lights it up. Hover to see its invented date and time and independently sampled location, shape, size, and speed category.
 
 The encoding is literal: the visualization works like a radar because the subject matter is the kind of thing you'd see on a radar.
 
 - **Shape** is encoded as a glyph at high zoom (light, disk, triangle, fireball, sphere, circle, other)
-- **Speed** affects animation behavior: instant sightings jitter chaotically, slow ones drift, long-duration ones orbit slightly
+- **Speed category** affects animation behavior: Instant and Short particles jitter, Medium particles pulse, and Long particles orbit slightly. These are category labels, not measured velocities.
 - **Size** controls dot radius (small/medium/large)
 - Zoom in up to 10x to pick apart dense clusters; drag to pan
 
@@ -20,7 +17,7 @@ The encoding is literal: the visualization works like a radar because the subjec
 
 | Input | Action |
 |-------|--------|
-| Mouse move | Highlight nearest sighting |
+| Mouse move | Highlight nearest particle |
 | Scroll wheel | Zoom in/out (0.8x–10x) |
 | Click + drag | Pan |
 | Pinch | Zoom (mobile) |
@@ -40,16 +37,39 @@ The encoding is literal: the visualization works like a radar because the subjec
 keep-looking/
 ├── index.html                  # Full radar visualization
 ├── data/
-│   └── watchers_data.json      # 147,570 NUFORC sightings
-├── process_watchers_data.py    # Data cleaning pipeline
-└── card.png                    # 1200x630 Open Graph image
+│   └── watchers_data.json      # 59,962 synthetic particles
+├── process_watchers_data.py    # Aggregate-based particle generator
+└── card.png                    # 1024x628 Open Graph image
 ```
 
 ## Data
 
-Source: [National UFO Reporting Center (NUFORC)](https://nuforc.org/)
+Attribution: [National UFO Reporting Center (NUFORC)](https://nuforc.org/).
 
-The dataset spans 1905–2023 and includes date, time, location, shape, duration, and witness descriptions. `process_watchers_data.py` cleans and converts the raw NUFORC export to the JSON format the visualization expects.
+`process_watchers_data.py` uses yearly counts to allocate particles, scaling toward 60,000 when the total exceeds that number. It truncates each scaled yearly count and keeps at least one particle for each nonzero year, so the result is approximate. It independently samples shape, size, speed category, and state from their aggregate distributions. This loses relationships between those attributes. Dates and times are invented: months, days within each month, hours, and minutes are sampled uniformly, with February capped at 28 days. No witness descriptions are included.
+
+The five aggregate inputs are absent from this repository. The exact source export, acquisition method, retrieval date, and applicable redistribution terms are undocumented. I cannot establish those details from the included particle JSON. The existing NUFORC attribution identifies the claimed source, but does not establish permission to redistribute the aggregates or derived data.
+
+### Generating particles
+
+The generator uses only the Python standard library. To generate a repeatable output, supply authorized copies of these JSON arrays in `data/aggregates/` (or a directory passed with `--input-dir`):
+
+| File | Fields in each object |
+|------|-----------------------|
+| `ufo_by_year.json` | `year` (integer), `count` (nonnegative integer) |
+| `ufo_shapes.json` | `Shape` (string), `count` (nonnegative integer) |
+| `ufo_size_state.json` | `size` (string), `count` (nonnegative integer) |
+| `ufo_speed_state.json` | `speed` (string), `count` (nonnegative integer) |
+| `ufo_by_state.json` | `state` (two-character code), `count` (nonnegative integer) |
+
+Each attribute distribution needs a positive total count. Run from the repository root:
+
+```bash
+python3 process_watchers_data.py --help
+python3 process_watchers_data.py --input-dir data/aggregates --output data/watchers_data.json --seed 0
+```
+
+The default paths are relative to the script's directory; explicit relative paths resolve from the working directory. The seed defaults to `0`. Identical ordered inputs and the same seed produce repeatable output in the same Python environment. The original inputs and seed are unavailable, so this command cannot reproduce the checked-in JSON exactly. The browser also randomizes particle angles and animation on each load.
 
 ## Running locally
 
@@ -58,12 +78,10 @@ python3 -m http.server 8000
 # open http://localhost:8000
 ```
 
-## Author
-
-Luke Steuber — [lukesteuber.com](https://lukesteuber.com) — [@lukesteuber.com](https://bsky.app/profile/lukesteuber.com) on Bluesky
+No build step is required. D3.js and Google Fonts load from external services, so the page needs network access for D3 unless it is already cached. The included JSON is sufficient to view the artwork; regeneration requires the missing aggregate inputs.
 
 Part of the [data poems collection](https://dr.eamer.dev/datavis/poems/) at dr.eamer.dev.
 
 ## License
 
-MIT
+The project code is licensed under [MIT](LICENSE). Data provenance and redistribution terms remain unresolved and are separate from the code license. D3.js and Google Fonts are third-party resources loaded externally and retain their own licenses; no copies are vendored here.
